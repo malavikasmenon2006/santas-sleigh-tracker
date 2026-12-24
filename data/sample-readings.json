@@ -1,0 +1,8 @@
+{
+  "deviceId": "SLEIGH-01",
+  "feedName": "Telemetry Sample Feed",
+  "source": "simulated",
+  "intervalMs": 1500,
+  "unit": "units",
+  "readings": [17, 18, 21, 23, 11, 19, 18, 15, 8]
+}

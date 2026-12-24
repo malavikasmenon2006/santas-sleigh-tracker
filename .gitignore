@@ -1,0 +1,25 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor & IDE folders
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temporary files
+*.log
+tmp/
+temp/
+
+# Environment files & secrets
+.env
+.env.*
+
+# Safety guard: private organiser material must never be committed
+organiser-private/
+private/
+puzzle-solution.md
+hints.md

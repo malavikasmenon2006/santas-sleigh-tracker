@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Santa's Sleigh Tracker — IoT telemetry monitoring dashboard for device SLEIGH-01." />
+  <title>Santa's Sleigh Tracker | SLEIGH-01 Telemetry</title>
+  <link rel="icon" type="image/svg+xml" href="assets/sleigh-icon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Dashboard Header -->
+    <header class="dashboard-header" aria-label="Dashboard header">
+      <div class="brand-group">
+        <img
+          src="assets/sleigh-icon.svg"
+          alt="Santa's Sleigh Tracker icon"
+          class="brand-icon"
+          width="48"
+          height="48"
+        />
+        <div>
+          <p class="eyebrow">IoT Telemetry Console &bull; Stage 1</p>
+          <h1 class="brand-title">SANTA'S SLEIGH TRACKER</h1>
+        </div>
+      </div>
+
+      <div class="header-meta" aria-label="Device status summary">
+        <div class="meta-chip" title="Monitored IoT Device ID">
+          <span class="meta-label">Device ID</span>
+          <span class="meta-value" id="deviceIdBadge">SLEIGH-01</span>
+        </div>
+
+        <div class="meta-chip source-chip" id="dataSourceChip" title="Indicates whether data comes from a simulated feed or physical hardware">
+          <span class="meta-label">Data Source</span>
+          <span class="meta-value" id="dataSourceBadge">SIMULATED FEED</span>
+        </div>
+
+        <div class="meta-chip status-chip">
+          <span class="status-dot" id="headerStatusDot" data-state="loading" aria-hidden="true"></span>
+          <span class="meta-value" id="headerStatusText">LOADING</span>
+        </div>
+
+        <div class="meta-chip" title="Time the most recent reading arrived">
+          <span class="meta-label">Last Updated</span>
+          <span class="meta-value mono" id="lastUpdated">--:--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+      <!-- Error Alert Banner (shown only on JSON load / data validation errors) -->
+      <div class="error-banner" id="errorBanner" role="alert" hidden>
+        <span class="error-icon" aria-hidden="true">!</span>
+        <div>
+          <strong class="error-title" id="errorTitle">Unable to load sensor feed</strong>
+          <p class="error-message" id="errorMessage"></p>
+        </div>
+      </div>
+
+      <!-- Controls & Guidance Bar -->
+      <section class="panel controls-panel" aria-label="Sensor simulation controls">
+        <div class="controls-copy">
+          <h2 class="section-label">Sensor Controls</h2>
+          <p class="prompt-text" id="controlPrompt" aria-live="polite">
+            Loading saved telemetry feed for SLEIGH-01&hellip;
+          </p>
+        </div>
+
+        <div class="button-group" role="group" aria-label="Telemetry playback buttons">
+          <button type="button" class="btn btn-primary" id="btnStart" disabled>Start</button>
+          <button type="button" class="btn btn-amber" id="btnPause" disabled>Pause</button>
+          <button type="button" class="btn btn-teal" id="btnResume" disabled>Resume</button>
+          <button type="button" class="btn btn-gold" id="btnReplay" disabled>Replay</button>
+          <button type="button" class="btn btn-ghost" id="btnReset" disabled>Reset</button>
+        </div>
+      </section>
+
+      <!-- Overview Metric Cards -->
+      <section class="stats-grid" aria-label="Sensor overview metrics">
+        <article class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Latest Reading</span>
+            <span class="stat-tag mono" id="unitLabel">VALUE</span>
+          </div>
+          <p class="stat-value mono accent-gold" id="latestReading">--</p>
+          <p class="stat-subtext" id="latestReadingNote">Awaiting first reading</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Readings Received</span>
+            <span class="stat-tag mono" id="progressPercent">0%</span>
+          </div>
+          <p class="stat-value mono" id="totalReadings">0 / --</p>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressBar"></div>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Sensor Status</span>
+            <span class="status-dot" id="cardStatusDot" data-state="loading" aria-hidden="true"></span>
+          </div>
+          <p class="stat-value" id="sensorStatus">LOADING</p>
+          <p class="stat-subtext" id="sensorStatusNote">Preparing device link</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Transmission</span>
+            <span class="stat-tag mono" id="intervalBadge">-- ms</span>
+          </div>
+          <p class="stat-value" id="transmissionStatus">STANDBY</p>
+          <p class="stat-subtext" id="transmissionNote">Saved fallback feed</p>
+        </article>
+      </section>
+
+      <!-- Graph + Chronological Feed Grid -->
+      <section class="content-grid">
+        <!-- Sensor Activity Graph -->
+        <article class="panel chart-panel" aria-label="Sensor activity graph">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Sensor Activity Graph</h2>
+              <p class="panel-subtitle">Numerical readings over arrival sequence</p>
+            </div>
+            <span class="panel-badge mono" id="chartPointsBadge">0 pts</span>
+          </div>
+
+          <div class="chart-container" id="chartContainer">
+            <canvas id="sensorChart" aria-label="Line graph of sensor readings over time" role="img"></canvas>
+            <div class="chart-fallback" id="chartFallback" hidden>
+              <p><strong>Chart library unavailable.</strong></p>
+              <p>All readings remain fully available in the table feed.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Chronological Readings Table -->
+        <article class="panel table-panel" aria-label="Chronological sensor readings table">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Sensor Readings Feed</h2>
+              <p class="panel-subtitle">Chronological telemetry log from SLEIGH-01</p>
+            </div>
+            <span class="panel-badge mono" id="feedNameBadge">Sample Feed</span>
+          </div>
+
+          <div class="table-scroll" id="tableScroll" tabindex="0" aria-label="Scrollable readings log">
+            <table class="readings-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Timestamp</th>
+                  <th scope="col" class="num-col">Sensor Value</th>
+                </tr>
+              </thead>
+              <tbody id="readingsTableBody">
+                <tr class="empty-row" id="emptyStateRow">
+                  <td colspan="3">No readings received yet. Press <strong>Start</strong> to begin the feed.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+      <p>Santa's Sleigh Tracker &bull; Device <span class="mono">SLEIGH-01</span></p>
+      <p id="footerSourceText">Fallback Sample Feed Active &bull; Static Telemetry Interface</p>
+    </footer>
+  </div>
+
+  <!-- Chart.js (only external dependency) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+
+  <!-- Application modules (order matters) -->
+  <script src="js/sensor.js" defer></script>
+  <script src="js/chart.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
